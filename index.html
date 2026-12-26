@@ -1,0 +1,217 @@
+New-Item -ItemType Directory -Force -Path "C:\minerba-lab" | Set-Location
+@'
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listing Badan Usaha - MinerbaOne</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: #f8fafc; color: #1e293b; }
+    .topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 14px 36px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 24px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; display: flex; align-items: center; }
+    .brand span { color: #eab308; }
+    .btn-official { background: #0f4c5c; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-official:hover { background: #093540; }
+    .banner-popup { display: none; background: #fef9c3; border-bottom: 1px solid #fde047; color: #854d0e; padding: 10px 36px; font-size: 13px; justify-content: space-between; align-items: center; gap: 12px; }
+    .banner-popup button { background: #ca8a04; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .wrap { max-width: 1200px; margin: 28px auto; padding: 0 24px; }
+    .page-title { font-size: 22px; font-weight: 700; margin: 0 0 4px 0; color: #0f172a; }
+    .page-sub { font-size: 13px; color: #64748b; margin: 0 0 20px 0; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); margin-bottom: 20px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .per-page { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475569; }
+    select, input[type="text"] { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; outline: none; color: #1e293b; background: #fff; }
+    select { width: 68px; }
+    input[type="text"] { width: 250px; }
+    input[type="text"]:focus { border-color: #0f4c5c; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 14px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 600; color: #475569; white-space: nowrap; }
+    .btn-detail { background: #0f4c5c; color: #fff; border: none; padding: 7px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-detail:hover { background: #093540; }
+    .btn-back { background: #64748b; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
+    .table-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: 13px; color: #64748b; }
+    .pagination { display: flex; align-items: center; gap: 4px; }
+    .page-btn { min-width: 30px; height: 30px; border: none; background: transparent; color: #475569; border-radius: 6px; font-size: 13px; cursor: pointer; }
+    .page-btn.active { background: #0f4c5c; color: #fff; font-weight: 600; }
+    .empty { text-align: center; padding: 32px; color: #64748b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .lbl { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+    .val { font-size: 14px; font-weight: 600; color: #0f172a; }
+    .badge { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 4px; font-weight: 600; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span>M</span>inerbaone</div>
+    <button class="btn-official" onclick="openTab2(true)">Buka MinerbaOne Resmi (Tab 2) &nearr;</button>
+  </div>
+
+  <div class="banner-popup" id="popupBanner">
+    <span>Browser menahan pembukaan otomatis Tab 2 (MinerbaOne). Klik di mana saja atau tekan tombol di samping.</span>
+    <button onclick="openTab2(true)">Buka Tab 2 Sekarang</button>
+  </div>
+
+  <div class="wrap" id="listView">
+    <h1 class="page-title">Listing Badan Usaha</h1>
+    <p class="page-sub">Menampilkan semua Badan Usaha</p>
+    <div class="card">
+      <div class="toolbar">
+        <div class="per-page">
+          <select><option>10</option></select>
+          <span>per halaman</span>
+        </div>
+        <input type="text" id="searchInput" value="kurnia" placeholder="Cari badan usaha..." oninput="runSearch(this.value)" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No &and;</th>
+              <th>Nama Badan Usaha</th>
+              <th>Jenis Badan Usaha</th>
+              <th>Jenis Perizinan</th>
+              <th>Alamat</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer" id="tableFooter">
+        <span id="footerText">Menampilkan data 1 sampai 1 dari 1 data</span>
+        <div class="pagination" id="paginationBox">
+          <button class="page-btn">&laquo;</button>
+          <button class="page-btn">&lsaquo;</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">&rsaquo;</button>
+          <button class="page-btn">&raquo;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" id="detailView" style="display:none;">
+    <button class="btn-back" onclick="showList()">&larr; Kembali</button>
+    <div class="card">
+      <h2 style="margin-top:0;font-size:17px;">Informasi Badan Usaha</h2>
+      <div class="grid">
+        <div><div class="lbl">Nama Badan Usaha</div><div class="val">KURNIAWAN JAYA MANDIRI</div></div>
+        <div><div class="lbl">Kode Badan Usaha</div><div class="val">***</div></div>
+        <div><div class="lbl">Jenis Badan Usaha</div><div class="val">Perseroan Terbatas (PT)</div></div>
+        <div><div class="lbl">NPWP</div><div class="val">0021 1997 2483 2000</div></div>
+        <div style="grid-column:1 / -1;"><div class="lbl">Alamat</div><div class="val">JL. DESA TATABA, BANGGAI KEPULAUAN RT.000 RW.000 TATABA, BUKO KAB. BANGGAI KEPULAUAN, SULAWESI TENGAH</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0;font-size:17px;">Susunan Pengurus</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nama</th><th>Jabatan</th><th>Mulai Menjabat</th><th>Akhir Menjabat</th></tr></thead>
+          <tbody>
+            <tr><td>AKBAR</td><td>Direktur Utama</td><td>-</td><td>-</td></tr>
+            <tr><td>SUDIRMAN USMAN</td><td>Direktur</td><td>-</td><td>-</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0;font-size:17px;">Daftar Perizinan</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nomor Izin</th><th>Jenis Izin</th><th>Tahap</th><th>Komoditas</th><th>Luas (Ha)</th><th>Berlaku</th><th>Berakhir</th><th>Status</th><th>Lokasi</th></tr></thead>
+          <tbody>
+            <tr><td>540.3/SK048/DESDM/II/2011</td><td>IUP</td><td>OPERASI PRODUKSI</td><td>Nikel DMP</td><td>-</td><td>-</td><td>-</td><td><span class="badge">CNC</span></td><td>KAB. MOROWALI</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'm1_session_start';
+    const CONSUMED_KEY = 'm1_session_consumed';
+    const TAB2_DONE_KEY = 'm1_tab2_done';
+    const DURATION_MS = 60 * 60 * 1000; // 60 menit
+    const OFFICIAL_URL = 'https://minerbaone.esdm.go.id/publik/badan-usaha';
+
+    function isSessionActive() {
+      let start = sessionStorage.getItem(SESSION_KEY);
+      if (!start) {
+        if (localStorage.getItem(CONSUMED_KEY)) return false;
+        start = String(Date.now());
+        sessionStorage.setItem(SESSION_KEY, start);
+        localStorage.setItem(CONSUMED_KEY, '1');
+      }
+      return (Date.now() - Number(start)) <= DURATION_MS;
+    }
+
+    function openTab2(manual) {
+      const popup = window.open(OFFICIAL_URL, '_blank', 'noopener');
+      if (popup) {
+        sessionStorage.setItem(TAB2_DONE_KEY, '1');
+        document.getElementById('popupBanner').style.display = 'none';
+      } else if (!manual) {
+        document.getElementById('popupBanner').style.display = 'flex';
+        document.addEventListener('click', function onAnyClick() {
+          if (!sessionStorage.getItem(TAB2_DONE_KEY)) {
+            openTab2(true);
+          }
+        }, { once: true });
+      }
+    }
+
+    function runSearch(keyword) {
+      const q = keyword.trim().toLowerCase();
+      const tbody = document.getElementById('tbody');
+      const footerText = document.getElementById('footerText');
+      const paginationBox = document.getElementById('paginationBox');
+
+      if (isSessionActive() && (q.includes('kurnia') || q.includes('jaya mandiri'))) {
+        tbody.innerHTML = `
+          <tr>
+            <td>1</td>
+            <td>KURNIAWAN JAYA MANDIRI</td>
+            <td>Perseroan Terbatas (PT)</td>
+            <td>IUP</td>
+            <td>JL. DESA TATABA, BANGGAI KEPULAUAN RT.000 RW.000 TATABA, BUKO KAB. BANGGAI KEPULAUAN, SULAWESI TENGAH</td>
+            <td><button class="btn-detail" onclick="showDetail()">Detail</button></td>
+          </tr>
+        `;
+        footerText.textContent = 'Menampilkan data 1 sampai 1 dari 1 data';
+        paginationBox.style.display = 'flex';
+      } else {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Data tidak ditemukan.</td></tr>';
+        footerText.textContent = 'Menampilkan data 0 sampai 0 dari 0 data';
+        paginationBox.style.display = 'none';
+      }
+    }
+
+    function showDetail() {
+      if (!isSessionActive()) {
+        runSearch(document.getElementById('searchInput').value);
+        return;
+      }
+      document.getElementById('listView').style.display = 'none';
+      document.getElementById('detailView').style.display = 'block';
+    }
+
+    function showList() {
+      document.getElementById('detailView').style.display = 'none';
+      document.getElementById('listView').style.display = 'block';
+    }
+
+    // Jalankan sesi 60 menit, isi hasil pencarian otomatis, dan buka Tab 2
+    isSessionActive();
+    runSearch(document.getElementById('searchInput').value);
+    if (!sessionStorage.getItem(TAB2_DONE_KEY)) {
+      openTab2(false);
+    }
+  </script>
+</body>
+</html>
+'@ | Set-Content -Path index.html -Encoding UTF8
